@@ -3,7 +3,11 @@ import pandas as pd
 #from testing import Plots
 #from predictions import pred_models
 from PIL import Image # Ensure this is imported for the background
-
+from decision_tree import DecisionTree
+from logistic_regression import log_reg
+import seaborn as sns
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+import matplotlib.pyplot as plt
 class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
     lst_to_passed = ["Scatter", None, None, None, 'Income', None]
 
@@ -125,30 +129,55 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         # --- PREDICTION BUTTONS ---
         pred_btn_style = {"fg_color": btn_teal, "hover_color": btn_hover, "text_color": text_white, "font": ("Segoe UI", 14, "bold"), "width": 170, "height": 40}
         
-        self.MA_btn = ctk.CTkButton(self.pred_frame, text="Moving Avg", **pred_btn_style)
-        self.MA_btn.place(relx=0.5, y=150, anchor="center")
+        self.decision_tree_btn = ctk.CTkButton(self.pred_frame, text="Decision Tree", command = self.decision_tree, **pred_btn_style)
+        self.decision_tree_btn.place(relx=0.5, y=150, anchor="center")
 
-        self.sarima_btn = ctk.CTkButton(self.pred_frame, text="SARIMA", **pred_btn_style)
-        self.sarima_btn.place(relx=0.5, y=250, anchor="center")
+        self.log_reg_btn = ctk.CTkButton(self.pred_frame, text="Logistic Regression",command = self.log_regression, **pred_btn_style)
+        self.log_reg_btn.place(relx=0.5, y=250, anchor="center")
 
-        self.savings_btn = ctk.CTkButton(self.pred_frame, text="Savings", **pred_btn_style)
-        self.savings_btn.place(relx=0.5, y=350, anchor="center")
+        self.heatmap_btn = ctk.CTkButton(self.pred_frame, text="Heatmap",command = self.heatmap, **pred_btn_style)
+        self.heatmap_btn.place(relx=0.5, y=350, anchor="center")
 
         # Clear Graph Button
         self.clear_graph_btn = ctk.CTkButton(self, text="Clear Graph", command=self.clear_graph, fg_color="#7F1D1D", hover_color="#991B1B", text_color=text_white, font=("Segoe UI", 14, "bold"))
         self.clear_graph_btn.place(relx=0.5, y=690, anchor="center")
 
-        self.attributes("-topmost", True)
-        self.focus_force()
+        #self.attributes("-topmost", True)
+        #self.focus_force()
     # --- ALL YOUR ORIGINAL LOGIC FUNCTIONS BELOW (UNTOUCHED) ---
     def clear_graph(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
         self.label = ctk.CTkLabel(self.plot_frame, text="Click the options to view the plot.", font=("Segoe UI", 14))
         self.label.place(relx=0.5, rely=0.5, anchor="center")
+    def decision_tree(self):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = new_df.drop_duplicates().dropna()
+        obj = DecisionTree(new_df,self.plot_frame)
+        obj.show_graph()
+    def log_regression(self):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        obj = log_reg(new_df)
+        obj.show_graph(self.plot_frame)
+    def heatmap(self):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        obj = log_reg(new_df)
+        fig, ax = plt.subplots(figsize=(10,6))
 
+        sns.heatmap(new_df.corr(), annot=True, cmap='coolwarm', ax=ax)
 
- 
+        ax.set_title("Correlation Heatmap")
+
+        canvas = FigureCanvasTkAgg(fig, master=self.plot_frame)
+        canvas.draw()
+        canvas.get_tk_widget().grid(row=0, column=0, padx=5, pady=5)
+        plt.close(fig)
     def radio_clicked(self):
         pass
 
