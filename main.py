@@ -4,7 +4,7 @@ import pandas as pd
 ctk.set_appearance_mode("System")  # Options: "System", "Dark", "Light"
 ctk.set_default_color_theme("blue")
 df=pd.read_csv(r"D:\All_Packages\Sem4\Data_Visualization\Daily Household Transactions.csv") 
-print(df.head()) # Options: "blue", "green", "dark-blue"
+ # Options: "blue", "green", "dark-blue"
 def preprocess():
     time_lst = []
     for i in range(len(df)):
