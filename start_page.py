@@ -4,7 +4,7 @@ import pandas as pd
 #from predictions import pred_models
 from PIL import Image # Ensure this is imported for the background
 
-class MyGUI(ctk.CTkToplevel): # Changed to CTkToplevel to fix pyimage error
+class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
     lst_to_passed = ["Scatter", None, None, None, 'Income', None]
 
     def preprocess(self):
@@ -32,7 +32,7 @@ class MyGUI(ctk.CTkToplevel): # Changed to CTkToplevel to fix pyimage error
         # --- BACKGROUND IMAGE ---
         try:
             # Replace with your actual image path
-            self.bg_image_data = Image.open(r"Data_Visualization\finance_photo_sec_page.png") 
+            self.bg_image_data = Image.open(r"Predictive-Analysis\finance_photo_sec_page.png") 
             self.bg_image = ctk.CTkImage(self.bg_image_data, size=(1280, 750))
             self.bg_label = ctk.CTkLabel(self, text="", image=self.bg_image)
             self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
@@ -125,13 +125,13 @@ class MyGUI(ctk.CTkToplevel): # Changed to CTkToplevel to fix pyimage error
         # --- PREDICTION BUTTONS ---
         pred_btn_style = {"fg_color": btn_teal, "hover_color": btn_hover, "text_color": text_white, "font": ("Segoe UI", 14, "bold"), "width": 170, "height": 40}
         
-        self.MA_btn = ctk.CTkButton(self.pred_frame, text="Moving Avg", command=self.moving_avg, **pred_btn_style)
+        self.MA_btn = ctk.CTkButton(self.pred_frame, text="Moving Avg", **pred_btn_style)
         self.MA_btn.place(relx=0.5, y=150, anchor="center")
 
-        self.sarima_btn = ctk.CTkButton(self.pred_frame, text="SARIMA", command=self.sarima, **pred_btn_style)
+        self.sarima_btn = ctk.CTkButton(self.pred_frame, text="SARIMA", **pred_btn_style)
         self.sarima_btn.place(relx=0.5, y=250, anchor="center")
 
-        self.savings_btn = ctk.CTkButton(self.pred_frame, text="Savings", command=self.savings, **pred_btn_style)
+        self.savings_btn = ctk.CTkButton(self.pred_frame, text="Savings", **pred_btn_style)
         self.savings_btn.place(relx=0.5, y=350, anchor="center")
 
         # Clear Graph Button
@@ -247,3 +247,6 @@ class MyGUI(ctk.CTkToplevel): # Changed to CTkToplevel to fix pyimage error
 
     def dropdown_changed(self, selected_value):
         print(f"Action: Dropdown changed to -> {selected_value}")
+df = pd.read_csv(r"D:\Kavin\College work\sem4_stuff\DV-package\Data_Visualization\Daily Household Transactions.csv")
+x = MyGUI(df)
+x.mainloop()
