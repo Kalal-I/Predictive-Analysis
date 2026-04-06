@@ -12,13 +12,13 @@ def preprocessing(df):
     return df
 df=pd.read_csv("heart.csv")
 df=preprocessing(df)
-'''correlations = df.corr()['target'].sort_values(ascending=False)
+correlations = df.corr()['target'].sort_values(ascending=False)
 #print("Correlation with Target:\n", correlations)
 
 plt.figure(figsize=(12, 8))
 sns.heatmap(df.corr(), annot=True, cmap='coolwarm',)
 plt.title("Feature Correlation Heatmap")
-#plt.show()'''
+plt.show()
 
 y=df['target']
 X=df.drop('target',axis=1)
