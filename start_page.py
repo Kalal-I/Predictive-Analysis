@@ -3,7 +3,11 @@ import pandas as pd
 #from testing import Plots
 #from predictions import pred_models
 from PIL import Image # Ensure this is imported for the background
-
+from decision_tree import DecisionTree
+from logistic_regression import log_reg
+import seaborn as sns
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+import matplotlib.pyplot as plt
 class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
     lst_to_passed = [0]*13
 
@@ -145,12 +149,14 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         self.default_btn = ctk.CTkButton(self, text="Default", command=self.fill_default, **check_style)
         self.default_btn.place(x=30, y=680)
         
-        
-        self.predict_btn = ctk.CTkButton(self, text="Predict", command=self.prediction, **check_style)
-        self.predict_btn.place(x=130, y=680)
+        self.decision_tree_btn = ctk.CTkButton(self.pred_frame, text="Decision Tree", command = self.decision_tree, **pred_btn_style)
+        self.decision_tree_btn.place(relx=0.5, y=150, anchor="center")
 
-        
-        
+        self.log_reg_btn = ctk.CTkButton(self.pred_frame, text="Logistic Regression",command = self.log_regression, **pred_btn_style)
+        self.log_reg_btn.place(relx=0.5, y=250, anchor="center")
+
+        self.heatmap_btn = ctk.CTkButton(self.pred_frame, text="Heatmap",command = self.heatmap, **pred_btn_style)
+        self.heatmap_btn.place(relx=0.5, y=350, anchor="center")
 
     
     def prediction(self):
@@ -170,24 +176,42 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         except ValueError:
             print("Error: Invalid input. Please ensure all entries are numbers.")
 
-    def fill_default(self):
-        
-        normal_values_list = [45, 1, 120, 200, 150, 0, 0, 0, 1, 0.0, 2, 0, 2]
-        
-        count = 0
-        for group, feature_list in self.groups.items():
-            for feature in feature_list:
-                self.entry_dict[feature].delete(0, "end")
-                self.entry_dict[feature].insert(0, str(normal_values_list[count]))
-                count += 1
+        #self.attributes("-topmost", True)
+        #self.focus_force()
+    # --- ALL YOUR ORIGINAL LOGIC FUNCTIONS BELOW (UNTOUCHED) ---
     def clear_graph(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
         self.label = ctk.CTkLabel(self.plot_frame, text="Click the options to view the plot.", font=("Segoe UI", 14))
         self.label.place(relx=0.5, rely=0.5, anchor="center")
+    def decision_tree(self):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = new_df.drop_duplicates().dropna()
+        obj = DecisionTree(new_df,self.plot_frame)
+        obj.show_graph()
+    def log_regression(self):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        obj = log_reg(new_df)
+        obj.show_graph(self.plot_frame)
+    def heatmap(self):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        obj = log_reg(new_df)
+        fig, ax = plt.subplots(figsize=(10,6))
 
+        sns.heatmap(new_df.corr(), annot=True, cmap='coolwarm', ax=ax)
 
- 
+        ax.set_title("Correlation Heatmap")
+
+        canvas = FigureCanvasTkAgg(fig, master=self.plot_frame)
+        canvas.draw()
+        canvas.get_tk_widget().grid(row=0, column=0, padx=5, pady=5)
+        plt.close(fig)
     def radio_clicked(self):
         pass
 
