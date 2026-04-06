@@ -137,7 +137,7 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
 
         self.heatmap_btn = ctk.CTkButton(self.pred_frame, text="Heatmap",command = self.heatmap, **pred_btn_style)
         self.heatmap_btn.place(relx=0.5, y=350, anchor="center")
-
+    
         # Clear Graph Button
         self.clear_graph_btn = ctk.CTkButton(self, text="Clear Graph", command=self.clear_graph, fg_color="#7F1D1D", hover_color="#991B1B", text_color=text_white, font=("Segoe UI", 14, "bold"))
         self.clear_graph_btn.place(relx=0.5, y=690, anchor="center")

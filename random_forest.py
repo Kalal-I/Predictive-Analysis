@@ -3,12 +3,13 @@ from sklearn.model_selection import cross_val_score
 from sklearn.preprocessing import StandardScaler
 import pandas as pd
 import matplotlib.pyplot as plt
+
 def preprocessing(df):
     df = df.drop_duplicates()
     df = df.dropna()
     return df
 
-df = pd.read_csv("heart.csv")
+df = pd.read_csv(r"Predictive-Analysis\heart.csv")
 df = preprocessing(df)
 
 X = df.drop('target', axis=1)
