@@ -10,8 +10,8 @@ class DecisionTree:
     def show_graph(self):
         x = self.df.drop("target",axis = 1)
         y = self.df["target"]
-        features = ["cp","ca","exang","slope","oldpeak"]
-        x = df[features]
+        #features = ["cp","ca","exang","slope","oldpeak"]
+        #x = df[features]
         X_train,X_test,y_train,y_test = train_test_split(x,y,test_size=0.2,random_state=42)
 
         self.model = DecisionTreeClassifier(max_depth=3,random_state=42)

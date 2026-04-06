@@ -3,7 +3,7 @@ import pandas as pd
 # Set the overall theme and appearance
 ctk.set_appearance_mode("System")  # Options: "System", "Dark", "Light"
 ctk.set_default_color_theme("blue")
-df=pd.read_csv("heart.csv") 
+df=pd.read_csv(r"D:\All_Packages\Sem4\Data_Visualization\Daily Household Transactions.csv") 
  # Options: "blue", "green", "dark-blue"
 def preprocess():
     df.drop_duplicates()
