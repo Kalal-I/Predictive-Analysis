@@ -3,22 +3,13 @@ import pandas as pd
 # Set the overall theme and appearance
 ctk.set_appearance_mode("System")  # Options: "System", "Dark", "Light"
 ctk.set_default_color_theme("blue")
-df=pd.read_csv(r"D:\All_Packages\Sem4\Data_Visualization\Daily Household Transactions.csv") 
+df=pd.read_csv("heart.csv") 
  # Options: "blue", "green", "dark-blue"
 def preprocess():
-    time_lst = []
-    for i in range(len(df)):
-        val = df.loc[i,"Date"]
-        if " " in val:
-            x = df.loc[i,"Date"].split(" ")
-            df.loc[i,"Date"] = x[0]
-            time_lst.append(x[1])
-        else:
-            time_lst.append(None)
-    df["Time"] = time_lst
-    df["Date"] = pd.to_datetime(df["Date"],dayfirst=True)
+    df.drop_duplicates()
+    df.dropna()
 class MyGUI(ctk.CTk):
-    lst_to_passed=["Scatter",None,None,None,'Income']
+    lst_to_passed=[0,0,0,0,0,0,0,0,0,0,0,0,0]
 
     def __init__(self,df):
         super().__init__()
