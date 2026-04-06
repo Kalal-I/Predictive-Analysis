@@ -9,7 +9,7 @@ import seaborn as sns
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import matplotlib.pyplot as plt
 class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
-    lst_to_passed = ["Scatter", None, None, None, 'Income', None]
+    lst_to_passed = [0]*13
 
     def preprocess(self):
         time_lst = []
@@ -36,7 +36,7 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         # --- BACKGROUND IMAGE ---
         try:
             # Replace with your actual image path
-            self.bg_image_data = Image.open(r"Predictive-Analysis\finance_photo_sec_page.png") 
+            self.bg_image_data = Image.open("finance_photo_sec_page.png") 
             self.bg_image = ctk.CTkImage(self.bg_image_data, size=(1280, 750))
             self.bg_label = ctk.CTkLabel(self, text="", image=self.bg_image)
             self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
@@ -54,12 +54,7 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         text_white = "#F8FAFC"
 
         # 2. Left Frame (Control Panel)
-        self.main_frame = ctk.CTkFrame(self, width=220, height=600, fg_color=frame_bg, corner_radius=12)
-        self.main_frame.place(x=20, y=110)
-        self.main_frame.pack_propagate(False)
-
-        self.title_label = ctk.CTkLabel(self.main_frame, text="Control Panel", font=("Segoe UI", 20, "bold"), text_color=text_white)
-        self.title_label.place(relx=0.5, y=30, anchor="center")
+        
 
         # 3. Center Frame (Plot Area)
         self.plot_frame = ctk.CTkFrame(self, width=730, height=450, fg_color="#0F172A", border_width=1, border_color=btn_teal)
@@ -76,58 +71,83 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         self.pred_title_label = ctk.CTkLabel(self.pred_frame, text="Predictions", font=("Segoe UI", 20, "bold"), text_color=text_white)
         self.pred_title_label.place(relx=0.5, y=30, anchor="center")
 
-        # --- WIDGETS IN CONTROL PANEL ---
-        # Checkboxes
+       
         check_style = {"text_color": text_white, "fg_color": btn_teal, "hover_color": btn_hover, "font": ("Segoe UI", 14)}
         
-        self.scatter_var = ctk.IntVar()
-        self.scatter_chk_box = ctk.CTkCheckBox(self.main_frame, text="Line Plot", variable=self.scatter_var, command=self.scatter_checkbox_clicked, **check_style)
-        self.scatter_chk_box.place(relx=0.5, y=90, anchor="center")
-        self.scatter_chk_box.select()
+        btn_teal = "#287F72"    
+        btn_hover = "#1C5A51"    
+        text_white = "#FFFFFF"
+        panel_bg_color = "#1E232F"
+        self.left_panel = ctk.CTkScrollableFrame(
+            self, 
+            width=200, 
+            height=500, 
+            label_text="Patient Data Entry",
+            fg_color=panel_bg_color 
+        )
+        self.left_panel.place(x=10, y=110)
 
-        self.pie_chk_box = ctk.CTkCheckBox(self.main_frame, text="Pie", command=self.pie_checkbox_clicked, **check_style)
-        self.pie_chk_box.place(relx=0.5, y=125, anchor="center")
+        # 2. Dictionaries for grouping and colors
+        self.groups = {
+            "Personal": ["Age", "Sex (1:M, 0:F)"],
+            "Measurements": ["Resting BP", "Cholesterol", "Max Heart Rate"],
+            "Symptoms & History": ["Chest Pain (0-3)", "Fasting BS (1/0)", "Exang (1/0)"],
+            "Clinical Results": ["Resting ECG", "Oldpeak", "Slope (0-2)", "CA (0-4)", "Thal (0-3)"]
+        }
 
-        # ComboBox / OptionMenus
-        menu_style = {"fg_color": btn_teal, "button_color": "#1D3D41", "button_hover_color": btn_hover, "text_color": text_white, "font": ("Segoe UI", 13), "width": 170}
+        group_colors = {
+            "Personal": "#3B82F6",           
+            "Measurements": "#10B981",       
+            "Symptoms & History": "#F59E0B",
+            "Clinical Results": "#8B5CF6"    
+        }
 
-        lst0 = list(self.df['Category'].unique()) + ["All Categories"]
-        self.category = ctk.CTkComboBox(self.main_frame, values=lst0, command=self.dropdown_changed, **menu_style, border_color="#1D3D41")
-        self.category.place(relx=0.5, y=260, anchor="center")
-        self.category.set("Choose Category")
-        self.category.bind("<KeyRelease>", self.filter_list)
-        self.category.bind("<FocusIn>", lambda e: self.clear_placeholder(e, 0))
-        self.category.bind("<FocusOut>", lambda e: self.add_placeholder(e, 0))
+        self.entry_dict = {}
 
-        lst1 = list(self.df['Date'].dt.year.astype(str).unique()) + ["All Years"]
-        self.year_dropdown = ctk.CTkOptionMenu(self.main_frame, values=lst1, **menu_style)
-        self.year_dropdown.place(relx=0.5, y=305, anchor='center')
-        self.year_dropdown.set("Choose Year")
+       
+        for group_name, feature_list in self.groups.items():
+            current_color = group_colors.get(group_name, "#FFFFFF")
 
-        lst2 = list(self.df['Mode'].unique()) + ["All Modes"]
-        self.payment_method_dropdown = ctk.CTkOptionMenu(self.main_frame, values=lst2, **menu_style)
-        self.payment_method_dropdown.place(relx=0.5, y=350, anchor='center')
-        self.payment_method_dropdown.set("Choose Cash Type")
+            
+            group_label = ctk.CTkLabel(
+                self.left_panel, 
+                text=f"--- {group_name} ---", 
+                font=("Arial", 13, "bold"), 
+                text_color=current_color
+            )
+            group_label.pack(pady=(15, 5), padx=10, anchor="w")
+            
+            for feature in feature_list:
+                
+                label = ctk.CTkLabel(self.left_panel, text=feature, font=("Arial", 11))
+                label.pack(pady=(5, 0), padx=20, anchor="w")
+                
+                
+                entry = ctk.CTkEntry(
+                    self.left_panel, 
+                    placeholder_text=f"Enter {feature}", 
+                    height=28,
+                    border_color=current_color, 
+                    border_width=1
+                )
+                entry.pack(pady=(0, 5), padx=20, fill="x")
+                
+                
+                self.entry_dict[feature] = entry
 
-        # Radio Buttons
-        self.in_or_out = ctk.StringVar(value="Income")
-        radio_style = {"text_color": text_white, "fg_color": btn_teal, "hover_color": btn_hover, "font": ("Segoe UI", 14)}
+       
+        check_style = {
+            "text_color": text_white, 
+            "fg_color": btn_teal, 
+            "hover_color": btn_hover, 
+            "font": ("Segoe UI", 14, "bold"),
+            "width": 80,
+            "height": 35
+        }
         
-        self.income = ctk.CTkRadioButton(self.main_frame, text="Income", variable=self.in_or_out, value="Income", command=self.radio_clicked, **radio_style)
-        self.income.place(relx=0.5, y=410, anchor="center")
-
-        self.expense = ctk.CTkRadioButton(self.main_frame, text="Expense", variable=self.in_or_out, value="Expense", command=self.radio_clicked, **radio_style)
-        self.expense.place(relx=0.5, y=450, anchor="center")
-
-        # Action Buttons
-        self.all_select_btn = ctk.CTkButton(self.main_frame, text="Generate Graph", command=self.get_all, fg_color=btn_teal, hover_color=btn_hover, font=("Segoe UI", 14, "bold"), width=170)
-        self.all_select_btn.place(relx=0.5, y=520, anchor="center")
-
-        self.reset_all = ctk.CTkButton(self.main_frame, text="Reset All", command=self.scatter_checkbox_clicked, fg_color=btn_teal, hover_color=btn_hover, font=("Segoe UI", 14, "bold"), width=170)
-        self.reset_all.place(relx=0.5, y=560, anchor="center")
-
-        # --- PREDICTION BUTTONS ---
-        pred_btn_style = {"fg_color": btn_teal, "hover_color": btn_hover, "text_color": text_white, "font": ("Segoe UI", 14, "bold"), "width": 170, "height": 40}
+       
+        self.default_btn = ctk.CTkButton(self, text="Default", command=self.fill_default, **check_style)
+        self.default_btn.place(x=30, y=680)
         
         self.decision_tree_btn = ctk.CTkButton(self.pred_frame, text="Decision Tree", command = self.decision_tree, **pred_btn_style)
         self.decision_tree_btn.place(relx=0.5, y=150, anchor="center")
@@ -138,9 +158,23 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         self.heatmap_btn = ctk.CTkButton(self.pred_frame, text="Heatmap",command = self.heatmap, **pred_btn_style)
         self.heatmap_btn.place(relx=0.5, y=350, anchor="center")
 
-        # Clear Graph Button
-        self.clear_graph_btn = ctk.CTkButton(self, text="Clear Graph", command=self.clear_graph, fg_color="#7F1D1D", hover_color="#991B1B", text_color=text_white, font=("Segoe UI", 14, "bold"))
-        self.clear_graph_btn.place(relx=0.5, y=690, anchor="center")
+    
+    def prediction(self):
+        MyGUI.lst_to_passed = []
+        try:
+            for group_name, feature_list in self.groups.items():
+                for feature in feature_list:
+                    val = self.entry_dict[feature].get()
+                    
+                    # Convert to float, default to 0.0 if empty
+                    float_val = float(val) if val.strip() != "" else 0.0
+                    MyGUI.lst_to_passed.append(float_val)
+            
+            print("Final list to pass:", MyGUI.lst_to_passed)
+           
+            
+        except ValueError:
+            print("Error: Invalid input. Please ensure all entries are numbers.")
 
         #self.attributes("-topmost", True)
         #self.focus_force()
@@ -276,6 +310,6 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
 
     def dropdown_changed(self, selected_value):
         print(f"Action: Dropdown changed to -> {selected_value}")
-df = pd.read_csv(r"D:\Kavin\College work\sem4_stuff\DV-package\Data_Visualization\Daily Household Transactions.csv")
+df = pd.read_csv(r"D:\All_Packages\Sem4\Data_Visualization\Daily Household Transactions.csv")
 x = MyGUI(df)
 x.mainloop()
