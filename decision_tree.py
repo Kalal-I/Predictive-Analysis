@@ -6,11 +6,11 @@ import pandas as pd
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 class DecisionTree:
-    def __init__(self,df,frame):
+    def __init__(self,df):
         self.df = df
-        self.frame = frame
 
-    def show_graph(self):
+    def show_graph(self,frame):
+        self.frame = frame
         for widget in self.frame.winfo_children():
             widget.destroy()
 
@@ -22,7 +22,7 @@ class DecisionTree:
         self.model = DecisionTreeClassifier(max_depth=3,random_state=42)
         self.model.fit(X_train, y_train)
         y_pred = self.model.predict(X_test)
-
+        
         print("Accuracy:", accuracy_score(y_test, y_pred))
 
         fig1 = plt.Figure(figsize=(10,6))
@@ -39,13 +39,24 @@ class DecisionTree:
         plot_tree(
             self.model,
             feature_names=x.columns,
-            class_names=['No Disease', 'Disease'],
+            class_names=['Disease', 'No Disease'],
             filled=True,
             fontsize=14
         )
         plt.show()
 
     def predict(self,lst):
-        df_new = pd.DataFrame([lst],columns = ["cp","ca","exang","slope","oldpeak"])
+        x = self.df.drop("target",axis = 1)
+        y = self.df["target"]
+        X_train,X_test,y_train,y_test = train_test_split(x,y,test_size=0.2,random_state=42)
+
+        self.model = DecisionTreeClassifier(max_depth=3,random_state=42)
+        self.model.fit(X_train, y_train)
+        y_pred = self.model.predict(X_test)
+        acc = accuracy_score(y_test, y_pred)
+        df_new = pd.DataFrame([lst],columns = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach',
+       'exang', 'oldpeak', 'slope', 'ca', 'thal'])
+        print(x.columns)
         pred = self.model.predict_proba(df_new)
         print(pred)
+        return [pred[0][0]*100,acc]
