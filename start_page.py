@@ -8,6 +8,8 @@ from logistic_regression import log_reg
 import seaborn as sns
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import matplotlib.pyplot as plt
+from random_forest import RandomForest
+from knn import knn
 class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
     lst_to_passed = [0]*13
 
@@ -36,7 +38,7 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         # --- BACKGROUND IMAGE ---
         try:
             # Replace with your actual image path
-            self.bg_image_data = Image.open("finance_photo_sec_page.png") 
+            self.bg_image_data = Image.open(r"Predictive-Analysis\finance_photo_sec_page.png") 
             self.bg_image = ctk.CTkImage(self.bg_image_data, size=(1280, 750))
             self.bg_label = ctk.CTkLabel(self, text="", image=self.bg_image)
             self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
@@ -144,10 +146,21 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
             "width": 80,
             "height": 35
         }
+        pred_btn_style = {
+            "fg_color": btn_teal,
+            "hover_color": btn_hover,
+            "text_color": text_white,
+            "font": ("Segoe UI", 14, "bold"),
+            "width": 170,
+            "height": 40
+        }
         
        
         self.default_btn = ctk.CTkButton(self, text="Default", command=self.fill_default, **check_style)
         self.default_btn.place(x=30, y=680)
+
+        self.predict_btn = ctk.CTkButton(self, text="Predict", command=self.prediction, **check_style)
+        self.predict_btn.place(x=130, y=680)
         
         self.decision_tree_btn = ctk.CTkButton(self.pred_frame, text="Decision Tree", command = self.decision_tree, **pred_btn_style)
         self.decision_tree_btn.place(relx=0.5, y=150, anchor="center")
@@ -158,8 +171,13 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         self.heatmap_btn = ctk.CTkButton(self.pred_frame, text="Heatmap",command = self.heatmap, **pred_btn_style)
         self.heatmap_btn.place(relx=0.5, y=350, anchor="center")
 
-    
-    def prediction(self):
+        self.random_btn = ctk.CTkButton(self.pred_frame, text="Random Forest",command = self.random_forest, **pred_btn_style)
+        self.random_btn.place(relx=0.5, y=450, anchor="center")
+        # Clear Graph Button
+        self.clear_graph_btn = ctk.CTkButton(self, text="Clear Graph", command=self.clear_graph, fg_color="#7F1D1D", hover_color="#991B1B", text_color=text_white, font=("Segoe UI", 14, "bold"))
+        self.clear_graph_btn.place(relx=0.5, y=690, anchor="center")
+
+    def get_lst(self):
         MyGUI.lst_to_passed = []
         try:
             for group_name, feature_list in self.groups.items():
@@ -171,6 +189,22 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
                     MyGUI.lst_to_passed.append(float_val)
             
             print("Final list to pass:", MyGUI.lst_to_passed)
+            MyGUI.lst_to_passed = [
+                MyGUI.lst_to_passed[0],  # age
+                MyGUI.lst_to_passed[1],  # sex
+                MyGUI.lst_to_passed[5],  # cp
+                MyGUI.lst_to_passed[2],  # trestbps
+                MyGUI.lst_to_passed[3],  # chol
+                MyGUI.lst_to_passed[6],  # fbs
+                MyGUI.lst_to_passed[8],  # restecg
+                MyGUI.lst_to_passed[4],  # thalach
+                MyGUI.lst_to_passed[7],  # exang
+                MyGUI.lst_to_passed[9],  # oldpeak
+                MyGUI.lst_to_passed[10], # slope
+                MyGUI.lst_to_passed[11], # ca
+                MyGUI.lst_to_passed[12]  # thal
+            ]
+            return MyGUI.lst_to_passed
            
             
         except ValueError:
@@ -178,19 +212,35 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
 
         #self.attributes("-topmost", True)
         #self.focus_force()
-    # --- ALL YOUR ORIGINAL LOGIC FUNCTIONS BELOW (UNTOUCHED) ---
     def clear_graph(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
         self.label = ctk.CTkLabel(self.plot_frame, text="Click the options to view the plot.", font=("Segoe UI", 14))
         self.label.place(relx=0.5, rely=0.5, anchor="center")
+    def fill_default(self):
+        
+        normal_values_list = [45, 1, 120, 200, 150, 0, 0, 0, 1, 0.0, 2, 0, 2]
+        
+        count = 0
+        for group, feature_list in self.groups.items():
+            for feature in feature_list:
+                self.entry_dict[feature].delete(0, "end")
+                self.entry_dict[feature].insert(0, str(normal_values_list[count]))
+                count += 1
+    def random_forest(self):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = new_df.drop_duplicates().dropna()
+        obj = RandomForest(new_df)
+        obj.show_graph(self.plot_frame)
     def decision_tree(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
         new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
         new_df = new_df.drop_duplicates().dropna()
-        obj = DecisionTree(new_df,self.plot_frame)
-        obj.show_graph()
+        obj = DecisionTree(new_df)
+        obj.show_graph(self.plot_frame)
     def log_regression(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
@@ -212,6 +262,89 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         canvas.draw()
         canvas.get_tk_widget().grid(row=0, column=0, padx=5, pady=5)
         plt.close(fig)
+    def prediction(self):
+        self.get_lst()
+        main_lst = MyGUI.lst_to_passed
+        print(main_lst)
+        
+        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = new_df.drop_duplicates().dropna()
+        obj = DecisionTree(new_df)
+        dec = tuple(obj.predict(main_lst))
+        obj2 = RandomForest(new_df)
+        ran = tuple(obj2.predict(main_lst))
+        obj3 = log_reg(new_df)
+        log = tuple(obj3.get_lr_result(main_lst))
+        obj4 = knn(new_df)
+        knn_val = tuple(obj4.predict_knn(main_lst))
+        results = {
+            "Decision Tree": dec,
+            "Logistic Regression": log,
+            "KNN": knn_val,
+            "Random Forest": ran
+        }
+        print(results)
+        self.show_predictions(results)
+
+
+    def show_predictions(self, results):
+        for widget in self.plot_frame.winfo_children():
+            widget.destroy()
+
+        container = ctk.CTkScrollableFrame(
+            self.plot_frame,
+            fg_color="#0F172A",
+            corner_radius=10
+        )
+        container.pack(fill="both", expand=True, padx=10, pady=10)
+
+        title = ctk.CTkLabel(
+            container,
+            text="Heart Disease Risk Analysis",
+            font=("Segoe UI", 22, "bold"),
+            text_color="#E2E8F0"
+        )
+        title.pack(pady=(10,20))
+
+        for model_name, (risk, acc) in results.items():
+            card = ctk.CTkFrame(
+                container,
+                fg_color="#1E293B",
+                corner_radius=12
+            )
+            card.pack(fill="x", padx=10, pady=10)
+
+            name = ctk.CTkLabel(
+                card,
+                text=model_name,
+                font=("Segoe UI", 16, "bold"),
+                text_color="#38BDF8"
+            )
+            name.pack(anchor="w", padx=15, pady=(10,5))
+
+            risk_label = ctk.CTkLabel(
+                card,
+                text=f"Risk: {risk:.2f}%",
+                font=("Segoe UI", 18, "bold"),
+                text_color="#F87171" if risk > 50 else "#34D399"
+            )
+            risk_label.pack(anchor="w", padx=15)
+
+            progress = ctk.CTkProgressBar(
+                card,
+                width=300,
+                progress_color="#EF4444" if risk > 50 else "#10B981"
+            )
+            progress.set(risk/100)
+            progress.pack(padx=15, pady=8)
+
+            acc_label = ctk.CTkLabel(
+                card,
+                text=f"Model Accuracy: {acc:.2f}",
+                font=("Segoe UI", 12),
+                text_color="#94A3B8"
+            )
+            acc_label.pack(anchor="w", padx=15, pady=(0,10))
     def radio_clicked(self):
         pass
 
@@ -310,6 +443,6 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
 
     def dropdown_changed(self, selected_value):
         print(f"Action: Dropdown changed to -> {selected_value}")
-df = pd.read_csv(r"D:\All_Packages\Sem4\Data_Visualization\Daily Household Transactions.csv")
+df = pd.read_csv(r"D:\Kavin\College work\sem4_stuff\DV-package\Data_Visualization\Daily Household Transactions.csv")
 x = MyGUI(df)
 x.mainloop()
