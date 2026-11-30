@@ -29,7 +29,7 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
     def __init__(self, df, master=None): # Added master argument
         super().__init__(master)
         self.df = df
-        self.preprocess()
+        #self.preprocess()
         
         # 1. Setup the Main Window
         self.title("Plots Visualizer")
@@ -38,7 +38,7 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         # --- BACKGROUND IMAGE ---
         try:
             # Replace with your actual image path
-            self.bg_image_data = Image.open(r"Predictive-Analysis\finance_photo_sec_page.png") 
+            self.bg_image_data = Image.open(r"finance_photo_sec_page.png") 
             self.bg_image = ctk.CTkImage(self.bg_image_data, size=(1280, 750))
             self.bg_label = ctk.CTkLabel(self, text="", image=self.bg_image)
             self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
@@ -230,27 +230,27 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
     def random_forest(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
-        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = pd.read_csv(r"heart.csv")
         new_df = new_df.drop_duplicates().dropna()
         obj = RandomForest(new_df)
         obj.show_graph(self.plot_frame)
     def decision_tree(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
-        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = pd.read_csv(r"heart.csv")
         new_df = new_df.drop_duplicates().dropna()
         obj = DecisionTree(new_df)
         obj.show_graph(self.plot_frame)
     def log_regression(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
-        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = pd.read_csv(r"heart.csv")
         obj = log_reg(new_df)
         obj.show_graph(self.plot_frame)
     def heatmap(self):
         for widget in self.plot_frame.winfo_children():
             widget.destroy()
-        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = pd.read_csv(r"heart.csv")
         obj = log_reg(new_df)
         fig, ax = plt.subplots(figsize=(10,6))
 
@@ -267,7 +267,7 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
         main_lst = MyGUI.lst_to_passed
         print(main_lst)
         
-        new_df = pd.read_csv(r"Predictive-Analysis\heart.csv")
+        new_df = pd.read_csv(r"heart.csv")
         new_df = new_df.drop_duplicates().dropna()
         obj = DecisionTree(new_df)
         dec = tuple(obj.predict(main_lst))
@@ -443,6 +443,6 @@ class MyGUI(ctk.CTk): # Changed to CTkToplevel to fix pyimage error
 
     def dropdown_changed(self, selected_value):
         print(f"Action: Dropdown changed to -> {selected_value}")
-df = pd.read_csv(r"D:\Kavin\College work\sem4_stuff\DV-package\Data_Visualization\Daily Household Transactions.csv")
+df = pd.read_csv(r"heart.csv")
 x = MyGUI(df)
 x.mainloop()
