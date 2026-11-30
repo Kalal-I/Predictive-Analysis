@@ -1,6 +1,6 @@
 # Predictive Analysis
 
-A desktop machine-learning demo for exploring heart attack data. Enter a patient's measurements to compare predictions from four classification models, inspect model visualizations, and view feature correlations.
+A desktop machine-learning demo for exploring heart disease data. Enter a patient's measurements to compare predictions from four classification models, inspect model visualizations, and view feature correlations.
 
 ## Machine-learning workflow
 
@@ -22,7 +22,7 @@ The models use different approaches:
 
 The app can also display decision-tree feature importance, logistic-regression feature weights, random-forest feature importance, and a correlation heatmap.
 
-**Interpretation:** In this dataset, `target = 0` means heart attack and `target = 1` means no heart attack. All four models display the probability of class `0` as **Risk (%)**, so this value represents the model's estimated probability of heart attack. Accuracy values are estimates from different evaluation methods, so compare them as a guide rather than a strict ranking. This project is for learning and is not a medical diagnostic tool.
+**Interpretation:** In this dataset, `target = 0` means heart disease and `target = 1` means no heart disease. All four models display the probability of class `0` as **Risk (%)**, so this value represents the model's estimated probability of heart disease. Accuracy values are estimates from different evaluation methods, so compare them as a guide rather than a strict ranking. This project is for learning and is not a medical diagnostic tool.
 
 ## Run
 
